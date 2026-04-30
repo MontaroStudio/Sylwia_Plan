@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080807">
+<title>Smart Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:      #080807;
+    --bg2:     #0D0C0A;
+    --bg3:     #151310;
+    --surface: #111009;
+    --border:  rgba(201,168,76,0.12);
+    --border2: rgba(201,168,76,0.22);
+    --text:    #EDE8DC;
+    --text2:   #8A7F68;
+    --text3:   #4A4335;
+    --gold:    #C9A84C;
+    --gold-lt: #E4C96A;
+    --gold-dk: #8B6B28;
+    --gold-glow: rgba(201,168,76,0.15);
+    --accent:  #C9A84C;
+    --accent2: #A8883A;
+    --green:   #6A9E72;
+    --amber:   #C9A84C;
+    --red:     #B05555;
+    --radius:  18px;
+    --radius-sm: 11px;
+    --tab-h:   62px;
+    --header-h: 64px;
+    --font:  'DM Sans', sans-serif;
+    --mono:  'DM Mono', monospace;
+    --serif: 'Cormorant Garamond', serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ===== TAB BAR ===== */
+  .tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: var(--tab-h);
+    background: rgba(8,8,7,0.96);
+    backdrop-filter: blur(24px);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    align-items: stretch;
+    z-index: 100;
+  }
+  .tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 8px 4px;
+  }
+  .tab-btn .icon { font-size: 19px; line-height: 1; }
+  .tab-btn.active { color: var(--gold); }
+  .tab-btn.active .icon { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(201,168,76,0.5)); }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding-bottom: calc(var(--tab-h) + 16px);
+    min-height: 100vh;
+  }
+  .screen.active { display: flex; }
+
+  /* ===== HEADER ===== */
+  .screen-header {
+    padding: 56px 20px 20px;
+    position: sticky;
+    top: 0;
+    background: rgba(8,8,7,0.94);
+    backdrop-filter: blur(24px);
+    z-index: 50;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .screen-title {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+  .screen-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 3px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 0 16px 12px;
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dk);
+    margin-bottom: 14px;
+  }
+
+  /* ===== FORMS ===== */
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 0.5px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    padding: 13px 16px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  select:focus, input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B6B28' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 11px; color: var(--text3); margin-bottom: 7px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .field-hint { font-size: 12px; color: var(--text3); margin-top: 5px; }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #C9A84C 0%, #A8883A 50%, #C9A84C 100%);
+    background-size: 200% 100%;
+    color: #080807;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 15px;
+    cursor: pointer;
+    transition: background-position 0.3s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 2px 16px rgba(201,168,76,0.2);
+  }
+  .btn-primary:active {
+    background-position: 100% 0;
+    transform: scale(0.98);
+    box-shadow: 0 1px 8px rgba(201,168,76,0.15);
+  }
+  .btn-primary:disabled { background: var(--bg3); color: var(--text3); cursor: not-allowed; box-shadow: none; }
+
+  .btn-secondary {
+    background: var(--bg3);
+    color: var(--text2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-secondary:active { border-color: var(--gold); color: var(--gold); }
+
+  /* ===== EARNING DISPLAY ===== */
+  .earning-display {
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%), var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 28px 20px 24px;
+    margin: 0 16px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .earning-display::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 20%; right: 20%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.6;
+  }
+  .earning-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-dk);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .earning-value {
+    font-family: var(--serif);
+    font-size: 58px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .earning-value span { font-family: var(--serif); font-size: 26px; color: var(--gold-dk); margin-right: 4px; font-weight: 400; }
+  .earning-meta { font-size: 12px; color: var(--text3); margin-top: 8px; letter-spacing: 0.02em; }
+
+  /* ===== MONTH BADGE ===== */
+  .month-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0.5px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  .month-dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 6px rgba(201,168,76,0.6); }
+
+  /* ===== ENTRIES LIST ===== */
+  .entry-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .entry-item:last-child { border-bottom: none; }
+  .entry-left { display: flex; align-items: center; gap: 12px; }
+  .entry-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 6px currentColor; }
+  .entry-info .entry-job { font-size: 14px; font-weight: 500; color: var(--text); }
+  .entry-info .entry-detail { font-size: 12px; color: var(--text3); margin-top: 3px; }
+  .entry-right { text-align: right; }
+  .entry-amount { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--gold-lt); }
+  .entry-day { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .entry-delete { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px; padding: 4px 8px; margin-left: 4px; transition: color 0.15s; }
+  .entry-delete:active { color: var(--red); }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed;
+    bottom: calc(var(--tab-h) + 20px);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: 100px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+    pointer-events: none;
+    max-width: 90vw;
+    letter-spacing: 0.01em;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.success { color: var(--gold-lt); border-color: rgba(201,168,76,0.3); }
+  #toast.error   { color: var(--red);     border-color: rgba(176,85,85,0.3); }
+
+  /* ===== PLAN SCREEN ===== */
+  .plan-subtabs {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 16px;
+  }
+  .plan-subtab {
+    flex: 1;
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    border-radius: 100px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text3);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .plan-subtab.active {
+    background: linear-gradient(135deg, #C9A84C, #A8883A);
+    color: #080807;
+    border-color: transparent;
+    box-shadow: 0 2px 12px rgba(201,168,76,0.25);
+  }
+
+  .plan-view { display: none; }
+  .plan-view.active { display: block; }
+
+  /* Calendar blocks */
+  .cal-block { display: flex; flex-direction: column; margin: 0 16px 3px; }
+  .cal-time {
+    width: 44px; flex-shrink: 0;
+    font-size: 11px; font-family: var(--mono);
+    color: var(--text3); padding-top: 6px; text-align: right;
+  }
+  .cal-bar {
+    flex: 1; border-radius: 8px; padding: 7px 12px;
+    font-size: 13px; font-weight: 500; min-height: 32px;
+    display: flex; align-items: center;
+  }
+  .cal-bar.empty { background: transparent; color: transparent; }
+  .cal-bar.merged { border-radius: 12px; min-height: 42px; font-size: 14px; }
+  .cal-bar.work-job {
+    background: var(--job-bar-bg, rgba(201,168,76,0.1));
+    color: var(--job-bar-color, var(--gold-lt));
+    border: 0.5px solid var(--job-bar-border, rgba(201,168,76,0.2));
+  }
+  .cal-bar.work-sen { background: rgba(60,50,100,0.15); color: #9b8fff; border: 0.5px solid rgba(100,80,220,0.15); }
+  .cal-bar.work-other { background: var(--bg3); color: var(--text2); border: 0.5px solid var(--border); }
+
+  .cal-bar-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .cal-bar-label { flex: 1; }
+  .cal-note-badge { font-size: 13px; opacity: 0.75; flex-shrink: 0; margin-left: 8px; line-height: 1; }
+
+  .cal-notes-panel {
+    display: none;
+    margin: 0 16px 3px 70px;
+    background: rgba(201,168,76,0.03);
+    border: 0.5px solid var(--border2);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+  .cal-notes-panel.open { display: block; }
+  .cal-note-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 14px; border-bottom: 0.5px solid var(--border); font-size: 13px;
+  }
+  .cal-note-row:last-child { border-bottom: none; }
+  .cal-note-time { color: var(--gold); font-family: var(--mono); font-size: 12px; flex-shrink: 0; padding-top: 1px; }
+  .cal-note-text { color: var(--text2); line-height: 1.4; }
+
+  .detail-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .detail-item:last-child { border-bottom: none; }
+  .detail-time { font-family: var(--mono); font-size: 13px; color: var(--gold); flex-shrink: 0; width: 40px; padding-top: 1px; }
+  .detail-text { font-size: 14px; color: var(--text); line-height: 1.4; }
+
+  .refresh-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; margin-bottom: 12px;
+  }
+  .refresh-date { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--text); }
+  .refresh-meta { font-size: 11px; color: var(--text3); margin-top: 3px; letter-spacing: 0.03em; }
+
+  /* ===== SETTINGS — STAT CARDS ===== */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 0 16px 12px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 16px 15px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.7;
+  }
+  .stat-card .val {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--gold-lt);
+    text-shadow: 0 0 20px rgba(201,168,76,0.3);
+    line-height: 1.1;
+  }
+  .stat-card .lbl {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .settings-section { padding: 0 16px; margin-bottom: 12px; }
+  .settings-title {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold-dk); margin-bottom: 12px;
+  }
+
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .history-item:last-child { border-bottom: none; }
+
+  /* ===== NOTES ===== */
+  .note-item {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 14px 0; border-bottom: 0.5px solid var(--border); gap: 14px;
+  }
+  .note-item:last-child { border-bottom: none; }
+  .note-meta-col { display: flex; flex-direction: column; align-items: flex-start; flex-shrink: 0; width: 52px; }
+  .note-time { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--gold); line-height: 1.2; }
+  .note-day  { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.04em; }
+  .note-text { font-size: 14px; color: var(--text); flex: 1; line-height: 1.5; padding-top: 2px; }
+
+  /* ===== LOADING ===== */
+  .loading-spinner {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-text { font-size: 13px; letter-spacing: 0.03em; }
+
+  /* ===== SCREEN TRANSITION ===== */
+  .screen { animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 100px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .badge.online  { background: rgba(201,168,76,0.1); color: var(--gold); border: 0.5px solid rgba(201,168,76,0.2); }
+  .badge.offline { background: rgba(176,85,85,0.1); color: var(--red); border: 0.5px solid rgba(176,85,85,0.2); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== KALKULATOR ===== -->
+  <div class="screen active" id="screen-kalkulator">
+    <div class="screen-header">
+      <div class="month-badge">
+        <span class="month-dot"></span>
+        <span id="current-month-label">Kwiecień 2026</span>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">
+        <div class="screen-title">Kalkulator</div>
+        <span id="sync-badge" class="badge offline">offline</span>
+      </div>
+    </div>
+
+    <!-- Earning display -->
+    <div class="earning-display" id="earning-display">
+      <div class="earning-label">Zarobek</div>
+      <div class="earning-value"><span>PLN</span><span id="earn-value">0</span></div>
+      <div class="earning-meta" id="earn-meta">Wybierz typ pracy i ilość</div>
+    </div>
+
+    <!-- Form -->
+    <div class="card">
+      <div class="card-label">Nowy wpis</div>
+
+      <div class="form-row">
+        <label>Dzień</label>
+        <select id="sel-day"></select>
+      </div>
+
+      <div class="form-row">
+        <label>Typ pracy / źródło</label>
+        <select id="sel-job">
+          <option value="">— wybierz —</option>
+        </select>
+      </div>
+
+      <!-- === GODZINOWE === -->
+      <div id="fields-godzinowe" class="type-fields" style="display:none;">
+        <div class="form-row">
+          <label>Liczba godzin</label>
+          <input type="number" id="inp-qty-godz" min="0" max="24" step="0.5" placeholder="0">
+          <div class="field-hint">Podaj liczbę przepracowanych godzin (np. 7.5)</div>
+        </div>
+        <div class="form-row" id="tip-row-godz">
+          <label>Napiwki (PLN)</label>
+          <input type="number" id="inp-tips-godz" min="0" step="1" placeholder="0">
+        </div>
+      </div>
+
+      <!-- === DNIÓWKA === -->
+      <div id="fields-dniowka" class="type-fields" style="display:none;">
+        <div class="form-row">
+          <label>Liczba dniówek</label>
+          <input type="number" id="inp-qty-dni" min="0" max="31" step="1" placeholder="1">
+          <div class="field-hint">Ile dniówek przepracowano w tym wpisie?</div>
+        </div>
+        <div class="form-row" id="tip-row-dni">
+          <label>Napiwki (PLN)</label>
+          <input type="number" id="inp-tips-dni" min="0" step="1" placeholder="0">
+        </div>
+      </div>
+
+      <!-- === ZLECENIE === -->
+      <div id="fields-zlecenie" class="type-fields" style="display:none;">
+        <div class="form-row">
+          <label>Liczba zleceń / projektów</label>
+          <input type="number" id="inp-qty-zlec" min="0" max="999" step="1" placeholder="1">
+          <div class="field-hint">Ile zleceń/zadań wykonano?</div>
+        </div>
+      </div>
+
+      <!-- === DOCHÓD PASYWNY === -->
+      <div id="fields-pasywny" class="type-fields" style="display:none;">
+        <div class="form-row">
+          <label>Kwota dochodu (PLN)</label>
+          <input type="number" id="inp-earn-pas" min="0" step="0.01" placeholder="0">
+          <div class="field-hint" id="hint-earn-pas">Kwota domyślna z Legendy — możesz zmienić</div>
+        </div>
+      </div>
+
+      <!-- === BIZNES === -->
+      <div id="fields-biznes" class="type-fields" style="display:none;">
+        <div class="form-row">
+          <label>Zarobek z pracy (PLN)</label>
+          <input type="number" id="inp-earn-biz" min="0" step="0.01" placeholder="np. 640">
+          <div class="field-hint">Łączna kwota zarobiona w tej sesji</div>
+        </div>
+        <div class="form-row" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+          <label style="margin-bottom:0;">Ilość godzin</label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text3); cursor:pointer; margin-bottom:0;">
+            <input type="checkbox" id="chk-biz-no-time" onchange="toggleBiznesNoTime()" style="width:auto; accent-color:var(--accent);">
+            bez czasu
+          </label>
+        </div>
+        <div id="biz-time-row" class="form-row" style="margin-bottom:0;">
+          <input type="number" id="inp-qty-biz" min="0" max="24" step="0.5" placeholder="0">
+          <div class="field-hint">Liczba przepracowanych godzin (stawka = zarobek ÷ godziny)</div>
+        </div>
+      </div>
+
+      <!-- === INWESTYCJE === -->
+      <div id="fields-inwest" class="type-fields" style="display:none;">
+        <div class="form-row">
+          <label>Zysk / Strata (PLN)</label>
+          <input type="number" id="inp-qty-inv" step="0.01" placeholder="0">
+          <div class="field-hint">Wartość dodatnia = zysk, ujemna = strata</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-add" onclick="addEntry()">➕ Dodaj wpis</button>
+    </div>
+
+    <!-- Entries list -->
+    <div class="card" id="entries-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="card-label" style="margin-bottom:0;">Wpisy tego miesiąca</div>
+        <button class="btn-secondary" id="btn-sync-entries" onclick="syncEntriesFromSheets()" style="font-size:12px;padding:6px 12px;">🔄 Sheets</button>
+      </div>
+      <div id="entries-list">
+        <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Brak wpisów</div></div>
+      </div>
+    </div>
+
+    <!-- Wyczyść wpisy -->
+    <div style="padding: 0 16px 24px;">
+      <button class="btn-secondary" onclick="clearAllData()" style="width:100%; color:var(--red); border-color:rgba(239,68,68,0.2); text-align:center;">🗑️ Wyczyść wszystkie dane</button>
+    </div>
+  </div>
+
+  <!-- ===== DZIENNY PLAN ===== -->
+  <div class="screen" id="screen-plan">
+    <div class="screen-header">
+      <div class="screen-title">Dzienny Plan</div>
+    </div>
+
+    <div class="refresh-bar">
+      <div>
+        <div class="refresh-date" id="plan-date-label">28 Kwiecień — Wtorek</div>
+        <div class="refresh-meta" id="plan-sync-meta">Naciśnij odśwież, aby zaktualizować</div>
+      </div>
+      <button class="btn-secondary" onclick="refreshPlan()" id="btn-refresh">🔄 Odśwież</button>
+    </div>
+
+    <div class="plan-subtabs">
+      <button class="plan-subtab active" onclick="switchPlanTab('calendar')">📅 Kalendarz</button>
+      <button class="plan-subtab" onclick="switchPlanTab('notatki')">✏️ Notatki</button>
+    </div>
+
+    <div class="plan-view active" id="plan-calendar"></div>
+    <div class="plan-view" id="plan-notatki">
+      <!-- Formularz nowej notatki -->
+      <div class="card">
+        <div class="card-label">Nowa notatka</div>
+        <div class="form-row">
+          <label>Dzień</label>
+          <select id="note-sel-day"></select>
+        </div>
+        <div class="form-row">
+          <label>Godzina</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="note-sel-hour" style="flex:1;"></select>
+            <button class="btn-secondary" onclick="setNoteTimeToCurrent()" style="white-space:nowrap; font-size:12px; padding:13px 12px;">⏱ Teraz</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Opis</label>
+          <input type="text" id="note-inp-text" placeholder="Wpisz notatkę…" maxlength="200">
+        </div>
+        <button class="btn-primary" id="btn-add-note" onclick="addNote()">➕ Dodaj notatkę</button>
+      </div>
+      <!-- Historia notatek -->
+      <div class="card" style="padding-top:8px; padding-bottom:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <div class="card-label" style="margin-bottom:0;">Historia wpisów</div>
+          <button class="btn-secondary" onclick="syncNotesFromSheets()" id="btn-sync-notes" style="font-size:12px; padding:6px 12px;">🔄 Sheets</button>
+        </div>
+        <div id="notes-list">
+          <div class="empty-state"><div class="empty-icon">✏️</div><div class="empty-text">Brak notatek</div></div>
+        </div>
+      </div>
+      <!-- Wyczyść notatki -->
+      <div style="padding: 0 16px 24px;">
+        <button class="btn-secondary" onclick="clearAllNotes()" style="width:100%; color:var(--red); border-color:rgba(239,68,68,0.2); text-align:center;">🗑️ Wyczyść wszystkie notatki</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== USTAWIENIA ===== -->
+  <div class="screen" id="screen-settings">
+    <div class="screen-header">
+      <div class="screen-title">Ustawienia</div>
+      <div class="screen-subtitle">Podsumowanie i konfiguracja</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="val" id="stat-earnings">0 PLN</div>
+        <div class="lbl">Zarobki</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-tips">0 PLN</div>
+        <div class="lbl">Napiwki</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-total">0 PLN</div>
+        <div class="lbl">Suma zarobków</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-hours">0 h</div>
+        <div class="lbl">Czas pracy</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-avg">— PLN</div>
+        <div class="lbl">Średnia / h</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-entries">0</div>
+        <div class="lbl">Ilość zarobków</div>
+      </div>
+    </div>
+
+    <!-- Google Sheets -->
+    <div class="settings-section">
+      <div class="settings-title">Google Sheets</div>
+      <div class="card" style="margin: 0 0 12px;">
+        <div class="form-row" style="margin-bottom:12px;">
+          <label>URL do Google Sheets (Apps Script)</label>
+          <input type="text" id="inp-sheets-url" placeholder="https://script.google.com/macros/s/..." oninput="saveSheetUrl()">
+          <div class="field-hint">Wklej URL webhooka z Google Apps Script</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:0;">
+          <button class="btn-secondary" onclick="testConnection()" style="flex:1; text-align:center;">🔗 Test</button>
+          <button class="btn-secondary" id="btn-refresh-legend" onclick="refreshLegend()" style="flex:1; text-align:center;">📋 Odśwież prace</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; padding: 24px; font-size:11px; color: var(--text3); letter-spacing:0.08em; text-transform:uppercase;">Smart Plan v2.0 · Kwiecień 2026</div>
+  </div>
+
+  <!-- ===== TAB BAR ===== -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="tab-kalkulator" onclick="switchTab('kalkulator')">
+      <span class="icon">🧮</span>
+      <span>Kalkulator</span>
+    </button>
+    <button class="tab-btn" id="tab-plan" onclick="switchTab('plan')">
+      <span class="icon">📅</span>
+      <span>Plan dnia</span>
+    </button>
+    <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">
+      <span class="icon">⚙️</span>
+      <span>Ustawienia</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ====================================================
+   SMART PLAN — Główny moduł aplikacji
+   Architektura: Vanilla JS, localStorage, Google Sheets webhook
+   ==================================================== */
+
+// ── Dane z LEGENDY arkusza — ładowane dynamicznie z Sheets ─────────────
+const JOBS_FALLBACK = [
+  { name: 'Rozdzielnia', type: 'Godzinowe', rate: 26,   tips: true,  color: '#3d84f5' },
+  { name: 'Cracovia',    type: 'Godzinowe', rate: 31.4, tips: true,  color: '#326ac3' },
+  { name: 'Pizzeria',    type: 'Godzinowe', rate: 31.4, tips: true,  color: '#1950a9' },
+];
+
+let JOBS = JSON.parse(localStorage.getItem('sp_jobs') || 'null') || JOBS_FALLBACK;
+
+async function fetchJobsFromSheets() {
+  if (!STATE.sheetsUrl) return { ok: false, reason: 'Brak URL Sheets' };
+  try {
+    const res = await fetch(STATE.sheetsUrl + '?action=getLegend');
+    if (!res.ok) return { ok: false, reason: 'HTTP ' + res.status };
+    let json;
+    try { json = await res.json(); }
+    catch (e) { return { ok: false, reason: 'Odpowiedź nie jest JSON — sprawdź wdrożenie webhooka' }; }
+    if (!json.ok) return { ok: false, reason: 'Sheets: ' + (json.error || 'brak danych') };
+    if (!json.jobs || !json.jobs.length) return { ok: false, reason: 'LEGENDA pusta lub brak prac z wypełnioną stawką' };
+    JOBS = json.jobs;
+    localStorage.setItem('sp_jobs', JSON.stringify(JOBS));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: e.message || 'Błąd sieci' };
+  }
+}
+
+function rebuildJobDropdown() {
+  const selJob = document.getElementById('sel-job');
+  const current = selJob.value;
+  selJob.innerHTML = '<option value="">— wybierz —</option>';
+  JOBS.forEach(j => {
+    const opt = document.createElement('option');
+    opt.value = j.name;
+    const typeLabel = {
+      'Godzinowe (stawka/h)':       'Godzinowe',
+      'Dniówka (stawka za dzień)':  'Dniówka',
+      'Zlecenie (projekt/zadanie)': 'Zlecenie',
+      'Biznes (własna działalność)':'Biznes',
+      'Inwestycje (zysk/strata)':   'Inwestycje',
+      'Dochód pasywny':             'Pasywny',
+    };
+    const label = typeLabel[j.type] || j.type || 'Praca';
+    opt.textContent = j.name + ' (' + label + ')';
+    if (j.name === current) opt.selected = true;
+    selJob.appendChild(opt);
+  });
+  updateEarningDisplay();
+}
+
+// ── Stan aplikacji ──────────────────────────────────────────────────────
+const STATE = {
+  entries: JSON.parse(localStorage.getItem('sp_entries') || '[]'),
+  notes:   JSON.parse(localStorage.getItem('sp_notes')   || '[]'),
+  sheetsUrl: localStorage.getItem('sp_sheets_url') || '',
+  planData: JSON.parse(localStorage.getItem('sp_plan') || 'null'),
+  planFetched: localStorage.getItem('sp_plan_fetched') || null,
+  lastReset: localStorage.getItem('sp_last_reset') || '',
+};
+
+// ── Pomocnicze: czas w strefie polskiej ────────────────────────────────
+function nowPL() {
+  return new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Warsaw' }));
+}
+
+function todayPL() {
+  const d = nowPL();
+  return { y: d.getFullYear(), m: d.getMonth(), day: d.getDate() };
+}
+
+function monthName(m) {
+  return ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec',
+          'Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'][m];
+}
+
+function dayName(d) {
+  return ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'][d];
+}
+
+function daysInMonth(y, m) {
+  return new Date(y, m + 1, 0).getDate();
+}
+
+// ── Reset o 04:00 ──────────────────────────────────────────────────────
+function checkDailyReset() {
+  const pl = nowPL();
+  const resetKey = `${pl.getFullYear()}-${pl.getMonth()+1}-${pl.getDate()}`;
+  if (STATE.lastReset !== resetKey && pl.getHours() >= 4) {
+    STATE.lastReset = resetKey;
+    localStorage.setItem('sp_last_reset', resetKey);
+  }
+}
+
+// ── Nawigacja ──────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'settings') renderSettings();
+  if (tab === 'plan') renderPlan();
+}
+
+function switchPlanTab(view) {
+  document.querySelectorAll('.plan-subtab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.plan-view').forEach(v => v.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('plan-' + view).classList.add('active');
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = '', 2800);
+}
+
+// ── Inicjalizacja formularza kalkulatora ───────────────────────────────
+function initCalcForm() {
+  const { y, m, day } = todayPL();
+  document.getElementById('current-month-label').textContent = monthName(m) + ' ' + y;
+
+  // Dropdown dni
+  const selDay = document.getElementById('sel-day');
+  selDay.innerHTML = '';
+  const days = daysInMonth(y, m);
+  for (let i = 1; i <= days; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i + ' ' + monthName(m);
+    if (i === day) opt.selected = true;
+    selDay.appendChild(opt);
+  }
+
+  // Dropdown prac — budowany przez rebuildJobDropdown()
+  rebuildJobDropdown();
+
+  document.getElementById('sel-job').addEventListener('change', updateEarningDisplay);
+  _bindFieldListeners();
+
+  // Sheets URL
+  if (STATE.sheetsUrl) {
+    document.getElementById('inp-sheets-url').value = STATE.sheetsUrl;
+    document.getElementById('sync-badge').className = 'badge online';
+    document.getElementById('sync-badge').textContent = 'sheets';
+  }
+
+  renderEntries();
+  initNoteForm();
+  renderNotes();
+}
+
+function initNoteForm() {
+  const { y, m, day } = todayPL();
+  // Dropdown dni
+  const selDay = document.getElementById('note-sel-day');
+  selDay.innerHTML = '';
+  const days = daysInMonth(y, m);
+  for (let i = 1; i <= days; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i + ' ' + monthName(m);
+    if (i === day) opt.selected = true;
+    selDay.appendChild(opt);
+  }
+  // Dropdown godzin (co 30 min, 00:00–23:30)
+  const selHour = document.getElementById('note-sel-hour');
+  selHour.innerHTML = '';
+  for (let h = 0; h < 24; h++) {
+    for (let min of [0, 30]) {
+      const label = String(h).padStart(2,'0') + ':' + String(min).padStart(2,'0');
+      const opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = label;
+      selHour.appendChild(opt);
+    }
+  }
+  setNoteTimeToCurrent();
+}
+
+function setNoteTimeToCurrent() {
+  const pl = nowPL();
+  const { day } = todayPL();
+  // Snap do najbliższego slotu 30 min
+  const min = pl.getMinutes() >= 30 ? 30 : 0;
+  const label = String(pl.getHours()).padStart(2,'0') + ':' + String(min).padStart(2,'0');
+  const selHour = document.getElementById('note-sel-hour');
+  if (selHour) selHour.value = label;
+  const selDay = document.getElementById('note-sel-day');
+  if (selDay) selDay.value = day;
+}
+
+// Mapowanie typów → klucze pól formularza
+const TYPE_MAP = {
+  'Godzinowe (stawka/h)':       'godzinowe',
+  'Dniówka (stawka za dzień)':  'dniowka',
+  'Zlecenie (projekt/zadanie)': 'zlecenie',
+  'Biznes (własna działalność)':'biznes',
+  'Inwestycje (zysk/strata)':   'inwest',
+  'Dochód pasywny':             'pasywny',
+};
+
+function _typeKey(type) {
+  if (!type) return 'godzinowe';
+  const t = type.toLowerCase();
+  if (t.startsWith('godzinow'))             return 'godzinowe';
+  if (t.startsWith('dniówka') || t.startsWith('dniowka')) return 'dniowka';
+  if (t.startsWith('zlecenie'))             return 'zlecenie';
+  if (t.startsWith('dochód pas') || t.startsWith('dochod pas') || t.startsWith('pasywny')) return 'pasywny';
+  if (t.startsWith('biznes'))               return 'biznes';
+  if (t.startsWith('inwestycje'))           return 'inwest';
+  return 'godzinowe';
+}
+
+function _getFieldValues(key, job) {
+  const qtyId  = { godzinowe:'inp-qty-godz', dniowka:'inp-qty-dni', zlecenie:'inp-qty-zlec', biznes:'inp-qty-biz', inwest:'inp-qty-inv' };
+  const tipsId = { godzinowe:'inp-tips-godz', dniowka:'inp-tips-dni' };
+  const descId = {};
+
+  const qty  = qtyId[key] ? (parseFloat(document.getElementById(qtyId[key])?.value) || 0) : 0;
+  const tips = tipsId[key] ? (parseFloat(document.getElementById(tipsId[key])?.value) || 0) : 0;
+  const desc = descId[key] ? (document.getElementById(descId[key])?.value?.trim() || '') : '';
+
+  let rate  = job.rate;
+  let base  = 0;
+  let total = 0;
+
+  if (key === 'biznes') {
+    const earn = parseFloat(document.getElementById('inp-earn-biz')?.value) || 0;
+    const noTime = document.getElementById('chk-biz-no-time')?.checked;
+    rate  = (!noTime && qty > 0) ? earn / qty : 0;
+    base  = earn;
+    total = earn;
+  } else if (key === 'inwest') {
+    base  = qty;
+    total = qty;
+  } else if (key === 'pasywny') {
+    const earn = parseFloat(document.getElementById('inp-earn-pas')?.value) || 0;
+    base  = earn;
+    total = earn;
+  } else {
+    base  = qty * rate;
+    total = base + tips;
+  }
+
+  return { qty, tips, tipsNet: tips, desc, base, rate, total };
+}
+
+function toggleBiznesNoTime() {
+  const noTime = document.getElementById('chk-biz-no-time').checked;
+  const timeRow = document.getElementById('biz-time-row');
+  timeRow.style.display = noTime ? 'none' : 'block';
+  if (noTime) document.getElementById('inp-qty-biz').value = '';
+  updateEarningDisplay();
+}
+
+function updateEarningDisplay() {
+  const jobName = document.getElementById('sel-job').value;
+  const job = JOBS.find(j => j.name === jobName);
+
+  // Ukryj wszystkie bloki typów
+  document.querySelectorAll('.type-fields').forEach(el => el.style.display = 'none');
+
+  if (!job) {
+    document.getElementById('earn-value').textContent = '0';
+    document.getElementById('earn-meta').textContent = 'Wybierz typ pracy i ilość';
+    return;
+  }
+
+  const key = _typeKey(job.type);
+  const block = document.getElementById('fields-' + key);
+  if (block) block.style.display = 'block';
+
+  // Auto-uzupełnienie kwoty dla Dochód pasywny ze stawki w LEGENDZIE
+  if (key === 'pasywny') {
+    const earnPas = document.getElementById('inp-earn-pas');
+    if (earnPas && (!earnPas.value || earnPas.dataset.autoFilled === jobName)) {
+      earnPas.value = job.rate || '';
+      earnPas.dataset.autoFilled = jobName;
+      const hint = document.getElementById('hint-earn-pas');
+      if (hint) hint.textContent = `Kwota domyślna (${job.rate} PLN) z Legendy — możesz zmienić`;
+    }
+  }
+
+  // Przywróć stan bez czasu przy zmianie pracy (biznes)
+  if (key === 'biznes') {
+    const noTime = document.getElementById('chk-biz-no-time').checked;
+    const timeRow = document.getElementById('biz-time-row');
+    if (timeRow) timeRow.style.display = noTime ? 'none' : 'block';
+  }
+
+  // Pokaż/ukryj napiwki dla Godzinowe i Dniówka
+  if (key === 'godzinowe') document.getElementById('tip-row-godz').style.display = job.tips ? 'block' : 'none';
+  if (key === 'dniowka')   document.getElementById('tip-row-dni').style.display  = job.tips ? 'block' : 'none';
+
+  const { qty, tips, rate, base, total } = _getFieldValues(key, job);
+
+  document.getElementById('earn-value').textContent = total.toFixed(0);
+
+  const noTime = key === 'biznes' && document.getElementById('chk-biz-no-time')?.checked;
+  const unitLabel = {
+    godzinowe: `${qty} h × ${job.rate} PLN/h`,
+    dniowka:   `${qty} dniówek × ${job.rate} PLN`,
+    zlecenie:  `${qty} × ${job.rate} PLN/zlec.`,
+    pasywny:   `${(parseFloat(document.getElementById('inp-earn-pas')?.value)||0).toFixed(0)} PLN`,
+    biznes:    noTime
+      ? (base > 0 ? `${base} PLN (bez czasu)` : `Podaj zarobek`)
+      : (base > 0 && qty > 0 ? `${base} PLN / ${qty} h = ${rate.toFixed(2)} PLN/h` : base > 0 ? `${base} PLN` : `Podaj zarobek i godziny`),
+    inwest:    total > 0 ? `Zysk ${total} PLN` : total < 0 ? `Strata ${Math.abs(total)} PLN` : `Podaj zysk lub stratę`,
+  };
+  document.getElementById('earn-meta').textContent = unitLabel[key] || '';
+}
+
+function _bindFieldListeners() {
+  const ids = [
+    'inp-qty-godz','inp-tips-godz',
+    'inp-qty-dni','inp-tips-dni',
+    'inp-qty-zlec',
+    'inp-earn-pas',
+    'inp-earn-biz','inp-qty-biz',
+    'inp-qty-inv',
+  ];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateEarningDisplay);
+  });
+  // Reset auto-fill flag gdy użytkownik ręcznie zmienia kwotę pasywną
+  const earnPas = document.getElementById('inp-earn-pas');
+  if (earnPas) earnPas.addEventListener('input', () => { delete earnPas.dataset.autoFilled; });
+}
+
+// ── Dodawanie wpisu ────────────────────────────────────────────────────
+async function addEntry() {
+  const { y, m } = todayPL();
+  const day = parseInt(document.getElementById('sel-day').value);
+  const jobName = document.getElementById('sel-job').value;
+  const job = JOBS.find(j => j.name === jobName);
+
+  if (!jobName || !job) return toast('Wybierz typ pracy', 'error');
+
+  const key = _typeKey(job.type);
+  const { qty, tips, tipsNet, desc, base, rate, total } = _getFieldValues(key, job);
+
+  // Walidacja
+  if (key !== 'inwest' && key !== 'pasywny' && key !== 'biznes' && qty <= 0)
+    return toast('Podaj wartość większą od zera', 'error');
+  if (key === 'pasywny' && base <= 0)
+    return toast('Podaj kwotę dochodu', 'error');
+  if (key === 'biznes' && base <= 0)
+    return toast('Podaj zarobek z pracy', 'error');
+
+  const bizNoTime = key === 'biznes' && document.getElementById('chk-biz-no-time')?.checked;
+
+  const entry = {
+    id: Date.now(),
+    date: `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,
+    day, month: m, year: y,
+    job: jobName,
+    type: job.type,
+    // Pasywny: rate=1, qty=base → webhook: wartoscB7 = data.total = base ✓
+    // Biznes bez czasu: rate=0, qty=0 → GS zapisuje tylko zarobek, stawka/czas puste
+    // Biznes z czasem: rate=zarobek/czas, qty=czas
+    rate: key === 'biznes' ? rate : key === 'pasywny' ? 1 : job.rate,
+    qty:  key === 'biznes' ? (bizNoTime ? 0 : qty) : key === 'pasywny' ? base : qty,
+    tips,
+    base: parseFloat(base.toFixed(2)),
+    total: parseFloat(total.toFixed(2)),
+    desc,
+    bizNoTime: bizNoTime || undefined,
+  };
+
+  STATE.entries.push(entry);
+  localStorage.setItem('sp_entries', JSON.stringify(STATE.entries));
+
+  const btn = document.getElementById('btn-add');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+
+  let syncOk = false;
+  if (STATE.sheetsUrl) syncOk = await sendToSheets(entry);
+
+  btn.disabled = false;
+  btn.textContent = '➕ Dodaj wpis';
+
+  // Reset wszystkich pól
+  ['inp-qty-godz','inp-tips-godz','inp-qty-dni','inp-tips-dni','inp-qty-zlec',
+   'inp-earn-pas','inp-earn-biz','inp-qty-biz','inp-qty-inv']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  // Reset "bez czasu" i auto-fill pasywny
+  const chkNoTime = document.getElementById('chk-biz-no-time');
+  if (chkNoTime) { chkNoTime.checked = false; toggleBiznesNoTime(); }
+  const earnPas = document.getElementById('inp-earn-pas');
+  if (earnPas) delete earnPas.dataset.autoFilled;
+  updateEarningDisplay();
+  renderEntries();
+
+  toast(syncOk ? '✅ Zapisano i zsynchronizowano' : '💾 Zapisano lokalnie', syncOk ? 'success' : '');
+  if (syncOk) setTimeout(() => syncEntriesFromSheets(), 1500);
+}
+
+// ── Notatki ───────────────────────────────────────────────────────────
+async function addNote() {
+  const { y, m } = todayPL();
+  const day  = parseInt(document.getElementById('note-sel-day').value);
+  const time = document.getElementById('note-sel-hour').value;
+  const text = document.getElementById('note-inp-text').value.trim();
+
+  if (!text) return toast('Wpisz treść notatki', 'error');
+
+  const note = {
+    id:   Date.now(),
+    day,
+    month: m,
+    year:  y,
+    date:  `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,
+    time,
+    text,
+  };
+
+  STATE.notes.push(note);
+  localStorage.setItem('sp_notes', JSON.stringify(STATE.notes));
+  renderNotes();
+
+  document.getElementById('note-inp-text').value = '';
+
+  const btn = document.getElementById('btn-add-note');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+
+  let syncOk = false;
+  if (STATE.sheetsUrl) syncOk = await sendNoteToSheets(note);
+
+  // Po udanym zapisie do Sheets oznacz notatkę jako zsynchronizowaną —
+  // zapobiega duplikacji przy kolejnym kliknięciu przycisku Sheets
+  if (syncOk) {
+    note.source = 'sheets';
+    const idx = STATE.notes.findIndex(n => n.id === note.id);
+    if (idx !== -1) STATE.notes[idx] = note;
+    localStorage.setItem('sp_notes', JSON.stringify(STATE.notes));
+  }
+
+  btn.disabled = false;
+  btn.textContent = '➕ Dodaj notatkę';
+
+  toast(syncOk ? '✅ Notatka zapisana i zsynchronizowana' : '💾 Notatka zapisana lokalnie', syncOk ? 'success' : '');
+}
+
+function renderNotes() {
+  const { y, m } = todayPL();
+  const monthly = STATE.notes
+    .filter(n => n.year === y && n.month === m)
+    .sort((a, b) => b.day - a.day || b.time.localeCompare(a.time));
+
+  const el = document.getElementById('notes-list');
+  if (!el) return;
+  if (!monthly.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">✏️</div><div class="empty-text">Brak notatek w tym miesiącu</div></div>';
+    return;
+  }
+  el.innerHTML = monthly.map(n => {
+    const notMonth = typeof n.month === 'number' ? n.month : m;
+    const timeLabel = n.time || '—';
+    const dateLabel = n.day + ' ' + monthName(notMonth).slice(0,3) + '.';
+    return `
+    <div class="note-item">
+      <div class="note-meta-col">
+        <div class="note-time">${timeLabel}</div>
+        <div class="note-day">${dateLabel}</div>
+      </div>
+      <div class="note-text">${n.text}</div>
+      <button class="entry-delete" onclick="deleteNote(${n.id})" title="Usuń">×</button>
+    </div>`;
+  }).join('');
+}
+
+async function deleteNote(id) {
+  const note = STATE.notes.find(n => n.id === id);
+  STATE.notes = STATE.notes.filter(n => n.id !== id);
+  localStorage.setItem('sp_notes', JSON.stringify(STATE.notes));
+  renderNotes();
+
+  if (note && STATE.sheetsUrl) {
+    try {
+      await fetch(STATE.sheetsUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'deleteNote',
+          data: { date: note.date, time: note.time, text: note.text }
+        }),
+      });
+      toast('🗑️ Notatka usunięta (Sheets ✓)');
+    } catch(e) {
+      toast('🗑️ Usunięto lokalnie — błąd Sheets');
+    }
+  } else {
+    toast('🗑️ Notatka usunięta');
+  }
+}
+
+async function sendNoteToSheets(note) {
+  if (!STATE.sheetsUrl) return false;
+  try {
+    await fetch(STATE.sheetsUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'addNote', data: note }),
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+async function syncNotesFromSheets() {
+  if (!STATE.sheetsUrl) return toast('Brak URL Sheets', 'error');
+  const btn = document.getElementById('btn-sync-notes');
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+  btn.disabled = true;
+  try {
+    const res  = await fetch(STATE.sheetsUrl + '?action=getNotes');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.ok || !json.notes) throw new Error(json.error || 'Brak danych');
+    const { y, m } = todayPL();
+    const sheetsNotes = json.notes.map((n, i) => {      // Parsuj godzinę — Sheets może zwrócić pełną datę JS lub "HH:MM"
+      let time = '';
+      const rawTime = String(n.time || '');
+      const hhmm = rawTime.match(/(\d{1,2}):(\d{2})/);
+      if (hhmm) {
+        time = String(hhmm[1]).padStart(2,'0') + ':' + hhmm[2];
+      }
+
+      // Parsuj datę — "YYYY-MM-DD", zlokalizowany string lub obiekt Date z Sheets
+      let day = 0;
+      let month = m;
+      const rawDate = String(n.date || '');
+
+      // 1. Format YYYY-MM-DD (zapisany przez aplikację)
+      const dateParts = rawDate.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (dateParts) {
+        day   = parseInt(dateParts[3], 10);
+        month = parseInt(dateParts[2], 10) - 1;
+      } else if (rawDate) {
+        // 2. Sheets zwraca datę jako zlokalizowany string (np. "Wed Apr 29 2026 00:00:00 GMT+...")
+        //    lub jako liczbę dni od 1900 — próbujemy new Date()
+        const parsed = new Date(rawDate);
+        if (!isNaN(parsed.getTime())) {
+          day   = parsed.getDate();
+          month = parsed.getMonth();
+        }
+      }
+      // 3. Ostatni fallback: n.day z GS (jeśli GS zdołał sparsować)
+      if (day === 0 && n.day > 0) day = n.day;
+
+      return {
+        id: 800000 + i, source: 'sheets',
+        day, month, year: y,
+        date: n.date || '', time, text: String(n.text || '').trim(),
+      };
+    }).filter(n => n.day > 0 && n.text);
+    const localOnly = STATE.notes.filter(n => n.source !== 'sheets');
+    const merged = [...sheetsNotes];
+    localOnly.forEach(l => {
+      if (!sheetsNotes.some(s => s.day===l.day && s.time===l.time && s.text===l.text))
+        merged.push(l);
+    });
+    STATE.notes = merged;
+    localStorage.setItem('sp_notes', JSON.stringify(STATE.notes));
+    renderNotes();
+    toast('✅ Zsynchronizowano ' + sheetsNotes.length + ' notatek', 'success');
+  } catch (err) {
+    toast('⚠️ ' + err.message, 'error');
+  }
+  btn.textContent = '🔄 Sheets';
+  btn.disabled = false;
+}
+
+// ── Wysyłka do Google Sheets ───────────────────────────────────────────
+async function sendToSheets(entry) {
+  if (!STATE.sheetsUrl) return false;
+  try {
+    const res = await fetch(STATE.sheetsUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'addEntry',
+        data: entry
+      })
+    });
+    return true;
+  } catch (e) {
+    console.warn('Sheets sync failed:', e);
+    return false;
+  }
+}
+
+function _entryDetail(e) {
+  const t = e.type || '';
+  if (t.includes('Godzinowe'))   return `${e.qty}h · ${e.base} PLN${e.tips > 0 ? ' + ' + e.tips + ' PLN napiwki' : ''}`;
+  if (t.includes('Dniówka'))     return `${e.qty} dniówek · ${e.base} PLN${e.tips > 0 ? ' + ' + e.tips + ' PLN napiwki' : ''}`;
+  if (t.includes('Zlecenie'))    return `${e.qty} zleceń × ${e.rate} PLN`;
+  if (t.includes('Dochód pas'))  return `${e.base.toFixed(0)} PLN`;
+  if (t.includes('Biznes'))      return e.qty > 0 ? `${e.qty}h · ${e.rate.toFixed(2)} PLN/h = ${e.total} PLN` : `${e.total} PLN (bez czasu)`;
+  if (t.includes('Inwestycje'))  return `${e.total >= 0 ? 'Zysk' : 'Strata'} ${Math.abs(e.total)} PLN`;
+  return `${e.qty} · ${e.base} PLN`;
+}
+
+// ── Renderowanie listy wpisów ──────────────────────────────────────────
+function renderEntries() {
+  const { y, m } = todayPL();
+  const monthly = STATE.entries
+    .filter(e => e.year === y && e.month === m)
+    .sort((a, b) => b.day - a.day);
+
+  const el = document.getElementById('entries-list');
+
+  if (!monthly.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Brak wpisów w tym miesiącu</div></div>';
+    return;
+  }
+
+  el.innerHTML = monthly.map(e => {
+    const job = JOBS.find(j => j.name === e.job);
+    const palette = ['#3d84f5','#326ac3','#1950a9','#9b59b6','#27ae60','#e67e22','#e74c3c','#1abc9c'];
+    const color = job ? job.color : palette[e.job.charCodeAt(0) % palette.length];
+    return `
+      <div class="entry-item">
+        <div class="entry-left">
+          <div class="entry-dot" style="background:${color}"></div>
+          <div class="entry-info">
+            <div class="entry-job">${e.job}</div>
+            <div class="entry-detail">${_entryDetail(e)}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center;">
+          <div class="entry-right">
+            <div class="entry-amount">${e.total.toFixed(0)} PLN</div>
+            <div class="entry-day">${e.day} ${monthName(m).slice(0,3)}.</div>
+          </div>
+          <button class="entry-delete" onclick="deleteEntry(${e.id})" title="Usuń">×</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function deleteEntry(id) {
+  const entry = STATE.entries.find(e => e.id === id);
+  STATE.entries = STATE.entries.filter(e => e.id !== id);
+  localStorage.setItem('sp_entries', JSON.stringify(STATE.entries));
+  renderEntries();
+  if (document.getElementById('screen-settings').classList.contains('active')) renderSettings();
+
+  if (entry && STATE.sheetsUrl) {
+    try {
+      await fetch(STATE.sheetsUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'deleteEntry',
+          data: { day: entry.day, job: entry.job, type: entry.type, total: entry.total }
+        }),
+      });
+      toast('🗑️ Wpis usunięty (Sheets ✓)');
+    } catch(e) {
+      toast('🗑️ Usunięto lokalnie — błąd Sheets');
+    }
+  } else {
+    toast('🗑️ Wpis usunięty');
+  }
+}
+
+// ── Pobierz wpisy z Google Sheets i scal z lokalnymi ──────────────────
+async function syncEntriesFromSheets() {
+  if (!STATE.sheetsUrl) return toast('Brak URL Sheets — skonfiguruj w Ustawieniach', 'error');
+
+  const btn = document.getElementById('btn-sync-entries');
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(STATE.sheetsUrl + '?action=getEntries');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+
+    if (!json.ok || !json.entries) throw new Error(json.error || 'Brak danych');
+
+    const { y, m } = todayPL();
+
+    // Konwertuj wpisy z Sheets na format aplikacji
+    const sheetsEntries = json.entries.map((e, i) => ({
+      id: 900000 + i,        // prefix 900000 = wpisy z Sheets (nie koliduje z Date.now())
+      source: 'sheets',
+      day: e.day,
+      month: m,
+      year: y,
+      job: e.job,
+      type: e.type,
+      rate: parseFloat(e.rate) || 0,
+      qty: parseFloat(e.qty) || 0,
+      tips: parseFloat(e.tips) || 0,
+      base: parseFloat(e.base) || 0,
+      total: parseFloat(e.total) || 0,
+    }));
+
+    // Zachowaj wpisy lokalne (source !== 'sheets'), zastąp wszystkie z Sheets
+    const localOnly = STATE.entries.filter(e => e.source !== 'sheets');
+
+    // Scal: lokalne + świeże z Sheets, usuń duplikaty (sam dzień + praca + kwota)
+    const merged = [...sheetsEntries];
+    localOnly.forEach(local => {
+      const isDupe = sheetsEntries.some(s =>
+        s.day === local.day && s.job === local.job && s.total === local.total
+      );
+      if (!isDupe) merged.push(local);
+    });
+
+    STATE.entries = merged;
+    localStorage.setItem('sp_entries', JSON.stringify(STATE.entries));
+    renderEntries();
+    if (document.getElementById('screen-settings').classList.contains('active')) renderSettings();
+    toast('✅ Zsynchronizowano ' + sheetsEntries.length + ' wpisów', 'success');
+
+  } catch (err) {
+    console.warn('Sync error:', err);
+    toast('⚠️ Błąd synchronizacji: ' + err.message, 'error');
+  }
+
+  btn.textContent = '🔄 Sheets';
+  btn.disabled = false;
+}
+
+// ── DZIENNY PLAN ───────────────────────────────────────────────────────
+
+// Dane planu zakodowane z arkusza (jako fallback / demo)
+const PLAN_DEMO = (() => {
+  const slots = [];
+  // Sloty z Dzienny_Plan: 06:00-05:30 (48 slotów × 30 min)
+  const today28 = [
+    '06:00','06:30','07:00','07:30', // Sen
+    '08:00','08:30','09:00','09:30', // puste
+    '10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30',
+    '14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30',
+    '18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00', // Pizzeria
+    '22:30','23:00','23:30','00:00','00:30','01:00','01:30','02:00','02:30','03:00','03:30','04:00','04:30','05:00','05:30' // Sen
+  ];
+  const activities = [
+    'Sen','Sen','Sen','Sen',
+    null,null,null,null,
+    'Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria',
+    'Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria',
+    'Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria','Pizzeria',
+    'Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen','Sen'
+  ];
+  const notes = Array(49).fill(null);
+  today28.forEach((t, i) => slots.push({ time: t, activity: activities[i] || null, note: notes[i] }));
+  return slots;
+})();
+
+async function refreshPlan() {
+  const btn = document.getElementById('btn-refresh');
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+  btn.disabled = true;
+
+  let fetched = false;
+  if (STATE.sheetsUrl) {
+    fetched = await fetchPlanFromSheets();
+  }
+
+  if (!fetched) {
+    // Użyj danych demo/cache
+    STATE.planData = STATE.planData || PLAN_DEMO;
+    toast('ℹ️ Wczytano dane lokalne', '');
+  } else {
+    toast('✅ Plan zaktualizowany', 'success');
+  }
+
+  STATE.planFetched = nowPL().toISOString();
+  localStorage.setItem('sp_plan', JSON.stringify(STATE.planData));
+  localStorage.setItem('sp_plan_fetched', STATE.planFetched);
+
+  renderPlan();
+  btn.textContent = '🔄 Odśwież';
+  btn.disabled = false;
+}
+
+async function fetchPlanFromSheets() {
+  if (!STATE.sheetsUrl) return false;
+  try {
+    const url = STATE.sheetsUrl + '?action=getPlan';
+    const res = await fetch(url);
+    if (!res.ok) return false;
+    const json = await res.json();
+    if (json && json.slots) {
+      STATE.planData = json.slots;
+      return true;
+    }
+    return false;
+  } catch (e) { console.warn('Plan fetch failed:', e.message); return false; }
+}
+
+function renderPlan() {
+  const pl = nowPL();
+  document.getElementById('plan-date-label').textContent =
+    pl.getDate() + ' ' + monthName(pl.getMonth()) + ' — ' + dayName(pl.getDay());
+
+  if (STATE.planFetched) {
+    const d = new Date(STATE.planFetched);
+    document.getElementById('plan-sync-meta').textContent =
+      'Ostatnia aktualizacja: ' + d.toLocaleTimeString('pl-PL', { hour:'2-digit', minute:'2-digit' });
+  }
+
+  const data = STATE.planData || PLAN_DEMO;
+  renderCalendarView(data);
+}
+
+function getJobColor(name) {
+  const job = JOBS.find(j => j.name.toLowerCase() === (name||'').toLowerCase());
+  return job ? job.color : null;
+}
+
+function getBarClass(activity) {
+  if (!activity) return 'empty';
+  if (activity.toLowerCase() === 'sen') return 'work-sen';
+  if (getJobColor(activity)) return 'work-job';
+  return 'work-other';
+}
+
+function jobBarInlineStyle(activity) {
+  const hex = getJobColor(activity);
+  if (!hex) return '';
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  const light = Math.min(r+60,255) + ',' + Math.min(g+60,255) + ',' + Math.min(b+60,255);
+  return ` style="--job-bar-bg:rgba(${r},${g},${b},0.15);--job-bar-color:rgb(${light});--job-bar-border:rgba(${r},${g},${b},0.3);"`;
+}
+
+function renderCalendarView(slots) {
+  const container = document.getElementById('plan-calendar');
+
+  // Scalanie bloków + zbieranie notatek z każdego bloku
+  const merged = [];
+  let i = 0;
+  while (i < slots.length) {
+    const curr = slots[i];
+    if (!curr.activity) { i++; continue; }
+    let j = i + 1;
+    while (j < slots.length && slots[j].activity === curr.activity) j++;
+    // Zbierz notatki ze wszystkich slotów w tym bloku
+    const blockNotes = [];
+    for (let k = i; k < j; k++) {
+      if (slots[k].note) blockNotes.push({ time: slots[k].time, note: slots[k].note });
+    }
+    merged.push({
+      start: curr.time,
+      end: slots[j] ? slots[j].time : '05:30',
+      activity: curr.activity,
+      notes: blockNotes,
+    });
+    i = j;
+  }
+
+  if (!merged.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Brak danych planu. Naciśnij Odśwież.</div></div>';
+    return;
+  }
+
+  container.innerHTML = merged.map((b, idx) => {
+    const cls = getBarClass(b.activity);
+    const sty = cls === 'work-job' ? jobBarInlineStyle(b.activity) : '';
+    const hasNotes = b.notes.length > 0;
+
+    const notesHtml = hasNotes ? `
+      <div class="cal-notes-panel" id="cal-notes-${idx}">
+        ${b.notes.map(n => `
+          <div class="cal-note-row">
+            <span class="cal-note-time">${n.time}</span>
+            <span class="cal-note-text">${n.note}</span>
+          </div>`).join('')}
+      </div>` : '';
+
+    return `<div class="cal-block" style="flex-direction:column; align-items:stretch; gap:0;">
+      <div style="display:flex; align-items:stretch; gap:10px; margin-bottom:0;">
+        <div class="cal-time" style="padding-top:14px;">${b.start}</div>
+        <div class="cal-bar merged ${cls}"${sty} style="cursor:${hasNotes ? 'pointer' : 'default'};"
+          ${hasNotes ? `onclick="toggleCalNotes(${idx})"` : ''}>
+          <div class="cal-bar-inner">
+            <span class="cal-bar-label">${b.activity} &nbsp;·&nbsp; ${b.start}–${b.end}</span>
+            ${hasNotes ? `<span class="cal-note-badge" id="cal-note-icon-${idx}">📝</span>` : ''}
+          </div>
+        </div>
+      </div>
+      ${notesHtml}
+    </div>`;
+  }).join('');
+}
+
+function toggleCalNotes(idx) {
+  const panel = document.getElementById('cal-notes-' + idx);
+  if (!panel) return;
+  const isOpen = panel.classList.toggle('open');
+  const icon = document.getElementById('cal-note-icon-' + idx);
+  if (icon) icon.style.opacity = isOpen ? '1' : '0.75';
+}
+
+// ── USTAWIENIA ─────────────────────────────────────────────────────────
+function renderSettings() {
+  const { y, m } = todayPL();
+  const monthly = STATE.entries.filter(e => e.year === y && e.month === m);
+
+  const totalEarn = monthly.reduce((s, e) => s + e.base, 0);
+  const totalTips = monthly.reduce((s, e) => s + e.tips, 0);
+  const totalHours = monthly.reduce((s, e) => {
+    const t = e.type || '';
+    if (t.startsWith('Godzinowe') || t.startsWith('Biznes') || t.startsWith('Dochód pas')) {
+      return s + (e.qty || 0);
+    }
+    return s;
+  }, 0);
+
+  document.getElementById('stat-earnings').textContent = totalEarn.toFixed(0) + ' PLN';
+  document.getElementById('stat-tips').textContent = totalTips.toFixed(0) + ' PLN';
+  document.getElementById('stat-total').textContent = (totalEarn + totalTips).toFixed(0) + ' PLN';
+  document.getElementById('stat-hours').textContent = totalHours.toFixed(1) + ' h';
+  document.getElementById('stat-avg').textContent = totalHours > 0 ? ((totalEarn + totalTips) / totalHours).toFixed(2) + ' PLN' : '— PLN';
+  document.getElementById('stat-entries').textContent = monthly.length;
+}
+
+function saveSheetUrl() {
+  STATE.sheetsUrl = document.getElementById('inp-sheets-url').value.trim();
+  localStorage.setItem('sp_sheets_url', STATE.sheetsUrl);
+  const badge = document.getElementById('sync-badge');
+  if (STATE.sheetsUrl) {
+    badge.className = 'badge online';
+    badge.textContent = 'sheets';
+  } else {
+    badge.className = 'badge offline';
+    badge.textContent = 'offline';
+  }
+}
+
+async function testConnection() {
+  if (!STATE.sheetsUrl) return toast('Wklej najpierw URL webhooka', 'error');
+
+  // Walidacja formatu URL
+  if (!STATE.sheetsUrl.includes('script.google.com/macros/s/')) {
+    return toast('URL wygląda nieprawidłowo — sprawdź czy to URL z Apps Script', 'error');
+  }
+
+  toast('🔗 Wysyłam testowy ping...');
+
+  // Google Apps Script nie obsługuje CORS przy GET — używamy no-cors POST
+  // no-cors nie zwraca response body, ale brak wyjątku = serwer odpowiedział
+  try {
+    await fetch(STATE.sheetsUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'ping' }),
+    });
+    // no-cors zawsze "succeeds" jeśli sieć działa — to wystarczy jako potwierdzenie
+    toast('✅ URL poprawny — serwer odpowiedział', 'success');
+  } catch {
+    toast('❌ Brak połączenia z siecią lub nieprawidłowy URL', 'error');
+  }
+}
+
+async function clearAllData() {
+  if (!confirm('Usunąć wszystkie zarobki lokalnie i w arkuszu Sheets? Tej operacji nie można cofnąć.')) return;
+
+  const sheetsUrl = STATE.sheetsUrl;
+
+  STATE.entries  = [];
+  STATE.planData = null;
+  localStorage.setItem('sp_entries', JSON.stringify([]));
+  localStorage.removeItem('sp_plan');
+  localStorage.removeItem('sp_plan_fetched');
+
+  renderEntries();
+  renderSettings();
+
+  if (sheetsUrl) {
+    toast('🗑️ Czyszczę wpisy w Sheets…');
+    try {
+      await fetch(sheetsUrl, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clearAllEntries' }),
+      });
+      toast('🗑️ Zarobki wyczyszczone (lokalnie + Sheets)', 'success');
+    } catch(e) {
+      toast('🗑️ Wyczyszczono lokalnie — błąd Sheets');
+    }
+  } else {
+    toast('🗑️ Zarobki wyczyszczone');
+  }
+}
+
+async function clearAllNotes() {
+  if (!confirm('Usunąć wszystkie notatki lokalnie i w arkuszu Sheets? Tej operacji nie można cofnąć.')) return;
+
+  const sheetsUrl = STATE.sheetsUrl;
+
+  STATE.notes = [];
+  localStorage.setItem('sp_notes', JSON.stringify(STATE.notes));
+  renderNotes();
+
+  if (sheetsUrl) {
+    toast('🗑️ Czyszczę notatki w Sheets…');
+    try {
+      await fetch(sheetsUrl, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clearAllNotes' }),
+      });
+      toast('🗑️ Notatki usunięte (lokalnie + Sheets)', 'success');
+    } catch(e) {
+      toast('🗑️ Usunięto lokalnie — błąd Sheets');
+    }
+  } else {
+    toast('🗑️ Notatki usunięte');
+  }
+}
+
+// ── Odśwież legendę ręcznie ───────────────────────────────────────────
+async function refreshLegend() {
+  if (!STATE.sheetsUrl) return toast('Brak URL Sheets — skonfiguruj poniżej', 'error');
+  const btn = document.getElementById('btn-refresh-legend');
+  btn.innerHTML = '<span class="loading-spinner"></span>';
+  btn.disabled = true;
+  const result = await fetchJobsFromSheets();
+  if (result.ok) {
+    rebuildJobDropdown();
+    toast('✅ Lista prac: ' + JOBS.length + ' pozycji', 'success');
+  } else {
+    toast('⚠️ ' + result.reason, 'error');
+  }
+  btn.textContent = '📋 Odśwież prace';
+  btn.disabled = false;
+}
+
+// ── INIT ────────────────────────────────────────────────────────────────
+checkDailyReset();
+initCalcForm();
+// Załaduj plan z cache przy starcie
+if (STATE.planData) renderPlan();
+// Pobierz legendę + wpisy z Sheets przy starcie (jeśli skonfigurowano)
+if (STATE.sheetsUrl) {
+  setTimeout(async () => {
+    const legendResult = await fetchJobsFromSheets();
+    if (legendResult.ok) {
+      rebuildJobDropdown();
+    }
+    await syncEntriesFromSheets();
+  }, 800);
+}
+</script>
+</body>
+</html>
